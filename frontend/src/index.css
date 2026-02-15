@@ -1,3 +1,32 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@theme {
+    --color-dark-bg: #0A0A0A;
+    --color-card-bg: #151515;
+    --color-accent-green: #22C55E;
+    --color-accent-red: #EF4444;
+    --color-accent-yellow: #EAB308;
+}
+
+body {
+    background-color: var(--color-dark-bg);
+    color: var(--color-gray-200);
+}
+
+/* Custom Scrollbar for dark theme */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background-color: var(--color-dark-bg);
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: var(--color-gray-700);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-gray-600);
+}

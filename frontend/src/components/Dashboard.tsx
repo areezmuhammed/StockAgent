@@ -3,7 +3,9 @@ import { portfolioAPI, macroAPI, riskAPI } from '../api/client';
 import { PortfolioChart } from './PortfolioChart';
 import { MacroSignals } from './MacroSignals';
 import { CurrentPositions } from './CurrentPositions';
-import { RefreshCw, Activity } from 'lucide-react';
+import { Header } from './Header';
+import { BrokerStatus } from './BrokerStatus';
+import { RiskGauge } from './RiskGauge';
 
 export const Dashboard = () => {
     const queryClient = useQueryClient();
@@ -28,7 +30,6 @@ export const Dashboard = () => {
         queryFn: riskAPI.getMetrics
     });
 
-    // Example mutation for manual scan
     const scanMutation = useMutation({
         mutationFn: macroAPI.triggerScan,
         onSuccess: () => {
@@ -36,62 +37,68 @@ export const Dashboard = () => {
         }
     });
 
+    // Mock chart data for MVP visualization
+    const mockChartData = Array.from({ length: 30 }, (_, i) => ({
+        timestamp: `Feb ${i + 1}`,
+        total_value: 100000 + Math.random() * 5000 + (i * 500),
+        drawdown: Math.random() * 2
+    }));
+
     return (
-        <div className="min-h-screen bg-gray-100 p-8">
-            <header className="mb-8 flex justify-between items-center">
-                <div>
-                    <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-2">
-                        <Activity className="text-blue-600" /> AI Investing Agent
-                    </h1>
-                    <p className="text-gray-500 mt-1">Druckenmiller-Style Macro Strategy</p>
-                </div>
-                <div className="flex items-center gap-4">
-                    <div className="bg-white px-4 py-2 rounded-lg shadow text-right">
-                        <p className="text-xs text-gray-500 uppercase">Portfolio Value</p>
-                        <p className="text-xl font-mono font-bold text-green-600">
-                            ${performance?.total_value?.toLocaleString() || '---'}
-                        </p>
-                    </div>
-                    <button
-                        onClick={() => scanMutation.mutate()}
-                        disabled={scanMutation.isPending}
-                        className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center shadow disabled:opacity-50"
-                    >
-                        <RefreshCw className={`w-4 h-4 mr-2 ${scanMutation.isPending ? 'animate-spin' : ''}`} />
-                        {scanMutation.isPending ? 'Scanning...' : 'Scan Macro Logic'}
-                    </button>
-                </div>
-            </header>
+        <div className="min-h-screen bg-dark-bg text-gray-200 p-6 font-sans">
+            <div className="max-w-[1600px] mx-auto">
+                <Header performance={performance || null} />
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                {/* Left Column: Macro & Portfolio Stats */}
-                <div className="space-y-6">
-                    <div className="bg-white p-6 rounded-lg shadow-md">
-                        <h3 className="text-gray-500 text-sm uppercase">Risk Monitor</h3>
-                        <div className="mt-2 flex justify-between items-end">
-                            <div>
-                                <p className="text-3xl font-bold text-gray-900">{((riskMetrics?.current_drawdown || 0) * 100).toFixed(2)}%</p>
-                                <p className="text-xs text-gray-500">Current Drawdown</p>
-                            </div>
-                            <div className="text-right">
-                                <p className="text-sm font-medium text-red-600">Limit: {((riskMetrics?.max_drawdown_limit || 0.05) * 100).toFixed(0)}%</p>
+                <div className="grid grid-cols-12 gap-6">
+                    {/* Left Column (Chart & Positions) - Span 8 */}
+                    <div className="col-span-12 lg:col-span-8 space-y-6">
+                        <PortfolioChart data={mockChartData} />
+                        <CurrentPositions positions={positions || {}} />
+                    </div>
+
+                    {/* Right Column (Macro, Broker, Risk) - Span 4 */}
+                    <div className="col-span-12 lg:col-span-4 space-y-6">
+                        <div className="grid grid-cols-1 gap-6">
+                            {/* Top Right Grid for Broker & Risk Logic from screenshot */}
+                            <BrokerStatus
+                                performance={performance || null}
+                                onScan={() => scanMutation.mutate()}
+                                isScanning={scanMutation.isPending}
+                            />
+
+                            <MacroSignals data={macroView || null} />
+
+                            <RiskGauge data={riskMetrics || null} />
+
+                            {/* Recent Trades Placeholder (Visual Match) */}
+                            <div className="bg-card-bg rounded-xl border border-gray-800 p-6">
+                                <h3 className="text-gray-400 font-medium text-sm mb-4">Recent Trades (Last 30 Days)</h3>
+                                <div className="space-y-3">
+                                    <div className="flex justify-between items-center text-xs">
+                                        <span className="text-gray-500">2026-02-15 14:30</span>
+                                        <span className="bg-green-900/30 text-green-400 px-1.5 rounded font-bold">BUY</span>
+                                        <span className="font-bold text-white">SPY</span>
+                                        <span className="text-gray-400">50 shares</span>
+                                        <span className="text-white">£450.20</span>
+                                    </div>
+                                    <div className="flex justify-between items-center text-xs">
+                                        <span className="text-gray-500">2026-02-14 11:15</span>
+                                        <span className="bg-red-900/30 text-red-400 px-1.5 rounded font-bold">SELL</span>
+                                        <span className="font-bold text-white">TSLA</span>
+                                        <span className="text-gray-400">20 shares</span>
+                                        <span className="text-white">£195.30</span>
+                                    </div>
+                                    <div className="flex justify-between items-center text-xs">
+                                        <span className="text-gray-500">2026-02-13 09:45</span>
+                                        <span className="bg-green-900/30 text-green-400 px-1.5 rounded font-bold">BUY</span>
+                                        <span className="font-bold text-white">NVDA</span>
+                                        <span className="text-gray-400">10 shares</span>
+                                        <span className="text-white">£760.50</span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                        <div className="w-full bg-gray-200 rounded-full h-2.5 mt-4">
-                            <div
-                                className={`h-2.5 rounded-full ${(riskMetrics?.current_drawdown || 0) > (riskMetrics?.max_drawdown_limit || 0.05) ? 'bg-red-600' : 'bg-green-600'
-                                    }`}
-                                style={{ width: `${Math.min(((riskMetrics?.current_drawdown || 0) / (riskMetrics?.max_drawdown_limit || 0.05)) * 100, 100)}%` }}
-                            ></div>
-                        </div>
                     </div>
-                    <MacroSignals data={macroView || null} />
-                </div>
-
-                {/* Center & Right: Chart & Positions */}
-                <div className="lg:col-span-2 space-y-6">
-                    <PortfolioChart data={[]} /> {/* Placeholder data for MVP */}
-                    <CurrentPositions positions={positions || {}} />
                 </div>
             </div>
         </div>
