@@ -1,4 +1,4 @@
-# Druckenmiller-Style AI Investing Agent
+# Druckenmiller-Style AI Investing Agent preview
 
 An autonomous AI agent that manages a global macro portfolio using Perplexity for signal generation and Alpha Vantage for market data.
 
